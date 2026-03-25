@@ -19,8 +19,13 @@ Pexels에서 **저작권이 없는 무료 상업용 고화질 인서트 영상**
 (이 웹 서비스는 어떠한 영상도 영구 저장하지 않는 임시 메모리 기반 클라우드 툴입니다)
 """)
 
-# 1. API Key 입력부 (사용자가 본인 API를 쓰게끔 디자인)
-api_key = st.text_input("🔑 고유 Pexels API Key", type="password", help="Pexels.com 에서 무료로 발급받은 개인용 API 키를 입력하세요.")
+# 1. API Key 서버 고정값 사용 (사용자 입력창 제거)
+# 클라우드 배포 시 Streamlit Dashboard의 Settings -> Secrets에 아래 키를 등록하시면 됩니다.
+try:
+    api_key = st.secrets["PEXELS_API_KEY"]
+except:
+    # 로컬 테스트용이거나 Secrets가 없을 때 기본값
+    api_key = os.environ.get("PEXELS_API_KEY", "여기에_본인의_API_키를_넣으셔도_됩니다")
 
 # 2. 비율 선택
 orientation = st.selectbox("📹 원하시는 영상 비율 포맷", ["가로형 (유튜브 16:9 롱폼)", "세로형 (쇼츠/릴스 9:16)"])
@@ -33,9 +38,9 @@ script_text = st.text_area(
     placeholder="[예시 형식]\n오늘 날씨가 너무 맑고 화창하네요.\n모닝 커피를 마시며 하루를 시작합니다.\n드론으로 바라본 웅장한 도시의 전경입니다."
 )
 
-if st.button("🚀 클라우드 AI 분석 및 영상 파싱 렌더링 시작!", use_container_width=True, type="primary"):
-    if not api_key:
-        st.error("Pexels API Key를 입력해주셔야 무료 클라우드 통신이 가능합니다.")
+if st.button("🚀 AI 분석 및 영상 추출 시작!", use_container_width=True, type="primary"):
+    if not api_key or api_key == "여기에_본인의_API_키를_넣으셔도_됩니다":
+        st.error("서버에 API Key가 세팅되지 않았습니다. (개발자 설정 필요)")
         st.stop()
         
     lines = [l.strip() for l in script_text.split('\n') if l.strip()]
