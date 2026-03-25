@@ -3,3 +3,4 @@ requests
 deep-translator
 nltk
 python-dotenv
+pandas
